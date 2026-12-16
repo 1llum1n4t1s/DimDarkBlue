@@ -1,6 +1,6 @@
 # Dim Dark Blue
 
-Chrome のブラウザ UI（タブ、ツールバー、アドレスバー、新しいタブページ）を、落ち着いた濃紺 `#192129` を基調に着せ替えるブラウザテーマです。画像を使わない色指定だけのテーマで、権限・スクリプトはありません。
+Chrome のブラウザ UI（タブ、ツールバー、アドレスバー、新しいタブページ）を、落ち着いた濃紺 `#0E1A27` を基調に着せ替えるブラウザテーマです。画像を使わない色指定だけのテーマで、権限・スクリプトはありません。
 
 ## Twitter / X とは無関係です
 
@@ -20,22 +20,24 @@ Chrome のブラウザ UI（タブ、ツールバー、アドレスバー、新�
 
 | 用途 | キー | 色 |
 |---|---|---|
-| ウィンドウ枠・背景タブ・新しいタブ背景 | `frame` `background_tab` `omnibox_background` `ntp_background` | `#192129` |
-| ツールバー（アクティブタブ） | `toolbar` | `#29333E` |
-| 非アクティブ枠・非アクティブの背景タブ | `frame_inactive` `background_tab_inactive` | `#192129` |
-| NTP ヘッダー | `ntp_header` | `#1D2630` |
+| ウィンドウ枠・背景タブ・新しいタブ背景 | `frame` `background_tab` `ntp_background` | `#0E1A27` |
+| ツールバー（アクティブタブ） | `toolbar` | `#243446` |
+| 非アクティブ枠・非アクティブの背景タブ | `frame_inactive` `background_tab_inactive` | `#182029` |
+| 検索候補の一覧・入力中のアドレスバー | `omnibox_background` | `#1D2D3E` |
+| NTP ヘッダー | `ntp_header` | `#162433` |
 | シークレットの枠・背景タブ | `frame_incognito` `background_tab_incognito` | `#0F151A` |
 | シークレットの非アクティブ | `frame_incognito_inactive` `background_tab_incognito_inactive` | `#141B22` |
 | 文字 | `tab_text` `toolbar_text` `bookmark_text` `omnibox_text` `ntp_text` | `#E7E9EA` |
-| 補助文字 | `tab_background_text*` | `#8E98A2` |
+| 補助文字 | `tab_background_text` `tab_background_text_incognito*` | `#8E98A2` |
+| 非アクティブ窓の背景タブの文字 | `tab_background_text_inactive` | `#828C97` |
 | ツールバーのアイコン | `toolbar_button_icon` | `#B9C2CB` |
-| NTP のリンク | `ntp_link` | `#3A99DB` |
+| NTP のリンク | `ntp_link` | `#6FB4E8` |
 
-アドレスバーは `omnibox_background` に `#192129` を指定していますが、Chrome 158 の実測では `#3B454F` で表示されます（ツールバーから自動で決まる色とみられます）。ツールバー `#29333E` よりやや明るく、見分けられます。
+`omnibox_background` は、Chrome 159 の実測では検索候補の一覧の背景と、入力中のアドレスバーに使われます。新しいタブの上に開いても見分けられるよう、背景 `#0E1A27` より明るくしています。入力していないときのアドレスバーは、ツールバーから自動で決まる `#374656` で表示されます。ツールバー `#243446` よりやや明るく、見分けられます。
 
-`toolbar` を `frame` より明るくし、コントラスト比 1.2 以上（現在 約1.27）の明暗差でアクティブなタブを区別しています。Brave のピン留めタブの枠線（直接は指定できず、`frame` と `toolbar` の明るさから決まる）は、比が 2.0 未満なので表示されます。
+`toolbar` を `frame` より明るくし、コントラスト比 1.2 以上（現在 約1.38。非アクティブなウィンドウでは約1.30）の明暗差でアクティブなタブを区別しています。非アクティブなウィンドウは、枠の青みを抑え、背景タブの文字を暗くして、前面のウィンドウと見分けられるようにしています。Brave のピン留めタブの枠線（直接は指定できず、`frame` と `toolbar` の明るさから決まる）は、比が 2.0 未満なので表示されます。
 
-シークレット用の色は指定していますが、Chrome 158（unpacked 読み込み）での実測ではシークレット窓にテーマは適用されませんでした（既定の暗い色のまま）。
+シークレット用の色は指定していますが、Chrome 158・159（unpacked 読み込み）での実測ではシークレット窓にテーマは適用されませんでした（既定の暗い色のまま）。
 
 ## ローカルで読み込む
 
@@ -56,7 +58,7 @@ bun --no-env-file scripts/pack.ts    # DimDarkBlue.zip（manifest.json・_locale
 
 ## ストア掲載画像
 
-`store/images/en/`（英語 UI）と `store/images/ja/`（日本語 UI）に、スクリーンショットを 3 枚ずつ（`screenshot-01.png` 新しいタブ、`screenshot-02.png` ローカルの固定ページ、`screenshot-03.png` 暗めのページとブックマークバー。いずれも 1280x800）、言語共通の小タイル `store/images/tile-small.png`（440x280）があります。実際の Chrome の窓にテーマを適用して撮っています（Windows のみ）。
+`store/images/en/`（英語 UI）と `store/images/ja/`（日本語 UI）に、スクリーンショットを 3 枚ずつ（ストアの掲載順に `screenshot-01.png` 暗めのページとブックマークバー、`screenshot-02.png` 多数のタブを開いた明るいページ、`screenshot-03.png` 新しいタブ。いずれも 1280x800）、言語共通の小タイル `store/images/tile-small.png`（440x280）があります。実際の Chrome の窓にテーマを適用して撮っています（Windows のみ）。
 
 ```
 bun --no-env-file scripts/screenshots.ts                # 英語・日本語を撮り直す（一時プロファイルの Chrome を使い、普段の Chrome には触れない）

@@ -38,8 +38,12 @@ const SURFACE_PAIRS: [string, string][] = [
   ["toolbar", "frame_inactive"],
   ["toolbar", "frame_incognito"],
   ["toolbar", "frame_incognito_inactive"],
+  ["omnibox_background", "ntp_background"], // 検索候補の一覧が新しいタブに溶けないようにする
 ];
 const MIN_SURFACE_CONTRAST = 1.2;
+// Chrome はアドレスバーの色を toolbar から作る。toolbar と #202124 の比が 1.3 以上だと、青みのない灰色になる（Chrome で実測）。
+const OMNIBOX_DARK_END = [0x20, 0x21, 0x24];
+const MAX_OMNIBOX_DARK_CONTRAST = 1.3;
 
 const errors: string[] = [];
 const manifestPath = resolve(process.argv[2] ?? join(import.meta.dir, "..", "manifest.json"));
@@ -89,6 +93,14 @@ for (const [a, c] of SURFACE_PAIRS) {
   const r = ratio(x, y);
   console.log(`${r >= MIN_SURFACE_CONTRAST ? "OK  " : "NG  "} ${r.toFixed(2).padStart(5)}  ${a} on ${c} (面・${MIN_SURFACE_CONTRAST}以上)`);
   if (r < MIN_SURFACE_CONTRAST) errors.push(`面の明暗差不足 ${r.toFixed(2)}: ${a} on ${c}`);
+}
+
+const toolbar = rgb.get("toolbar");
+if (toolbar) {
+  const r = ratio(toolbar, OMNIBOX_DARK_END);
+  const ok = r < MAX_OMNIBOX_DARK_CONTRAST;
+  console.log(`${ok ? "OK  " : "NG  "} ${r.toFixed(2).padStart(5)}  toolbar on #202124 (アドレスバーの青み・${MAX_OMNIBOX_DARK_CONTRAST}未満)`);
+  if (!ok) errors.push(`アドレスバーが灰色になる ${r.toFixed(2)}: toolbar on #202124`);
 }
 
 // アイコン: 宣言サイズと PNG の IHDR の実寸が一致すること
