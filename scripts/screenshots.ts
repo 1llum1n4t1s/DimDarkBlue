@@ -119,17 +119,17 @@ function themeColor(key: "frame" | "toolbar"): number[] {
 }
 const FRAME = themeColor("frame"), TOOLBAR = themeColor("toolbar");
 const checks: Record<string, Check[]> = {
-  "screenshot-01.png": [
+  "screenshot-03.png": [
     { name: "枠(タブ列の空き)", box: [1100, 8, 1140, 28], color: FRAME, min: 0.95 },
     { name: "右上の3ボタンの背景", box: [1145, 4, 1155, 28], color: FRAME, min: 1 },
     { name: "ツールバー(上端の帯)", box: [8, 42, 1270, 45], color: TOOLBAR, min: 0.95 },
   ],
   "screenshot-02.png": [
-    { name: "枠(タブ列の空き)", box: [1100, 8, 1140, 28], color: FRAME, min: 0.95 },
+    { name: "枠(タブ列の上端)", box: [300, 2, 1090, 5], color: FRAME, min: 0.95 }, // タブが多く、右の空きが無い
     { name: "右上の3ボタンの背景", box: [1145, 4, 1155, 28], color: FRAME, min: 1 },
     { name: "ツールバー(上端の帯)", box: [8, 42, 1270, 45], color: TOOLBAR, min: 0.95 },
   ],
-  "screenshot-03.png": [
+  "screenshot-01.png": [
     { name: "枠(タブ列の空き)", box: [1100, 8, 1140, 28], color: FRAME, min: 0.95 },
     { name: "右上の3ボタンの背景", box: [1145, 4, 1155, 28], color: FRAME, min: 1 },
     { name: "ツールバー(上端の帯)", box: [8, 42, 1270, 45], color: TOOLBAR, min: 0.95 },
@@ -183,7 +183,7 @@ function iconCornerAlpha(): number[] {
   return [al(0, 0), al(w - 1, 0), al(0, h - 1), al(w - 1, h - 1)];
 }
 
-const TILE_BG = [0x15, 0x20, 0x2b];
+const TILE_BG = FRAME;
 function lum(c: number[]) { const f = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); }
 // 副題（背景以外の画素がある行の連なりのうち最後のもの）の、背景に対する最大コントラスト比（WCAG）
 function tileSubtitleContrast(r: Raw): number {
@@ -402,9 +402,10 @@ const pageText: Record<Loc, Record<string, Pick<Page, "title" | "lead" | "cards"
   },
 };
 // Chrome 本体の言語（--lang / --accept-lang）、HTML の lang、本文のフォント、ブックマークの名前
-const ui: Record<Loc, { chromeLang: string; font: string; bookmarks: string[]; barName: string }> = {
-  en: { chromeLang: "en-US", font: `"Segoe UI",system-ui,sans-serif`, bookmarks: ["Recipes", "Reading List"], barName: "Bookmarks bar" },
-  ja: { chromeLang: "ja", font: `"Yu Gothic UI","Meiryo UI","Segoe UI",system-ui,sans-serif`, bookmarks: ["レシピ", "読みたい本"], barName: "ブックマーク バー" },
+const extraColors = ["#8e6bbf", "#c75c5c", "#3fa7a0", "#c9a227", "#5b7fd1", "#b86aa0", "#6f8f3f", "#8a7a6a"];
+const ui: Record<Loc, { chromeLang: string; font: string; bookmarks: string[]; barName: string; extraTabs: string[] }> = {
+  en: { chromeLang: "en-US", font: `"Segoe UI",system-ui,sans-serif`, bookmarks: ["Recipes", "Reading List"], barName: "Bookmarks bar", extraTabs: ["Recipes", "Reading List", "Bird Log", "Bread Notes", "Star Chart", "Sewing Plans", "Seed List", "Tea Journal"] },
+  ja: { chromeLang: "ja", font: `"Yu Gothic UI","Meiryo UI","Segoe UI",system-ui,sans-serif`, bookmarks: ["レシピ", "読みたい本"], barName: "ブックマーク バー", extraTabs: ["レシピ", "読みたい本", "野鳥の記録", "パン作り", "星座メモ", "裁縫の計画", "種のリスト", "お茶の記録"] },
 };
 const pages: Record<string, Page> = Object.fromEntries(Object.keys(pageMeta).map((path) => [path, { ...pageMeta[path], ...pageText[locale][path] }]));
 const pageHtml = (p: Page) => {
@@ -431,7 +432,7 @@ const iconB64 = readFileSync(join(root, "icons", "icon-128.png")).toString("base
 const TILE_SUB = "#D0D7DE";
 const tileHtml = `<!doctype html><html><head><meta charset="utf-8"><style>
 html,body{margin:0;width:440px;height:280px;overflow:hidden}
-body{background:#15202B;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Segoe UI",system-ui,sans-serif}
+body{background:rgb(${TILE_BG});display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Segoe UI",system-ui,sans-serif}
 img{width:128px;height:128px}h1{margin:18px 0 0;font-size:36px;font-weight:600;color:#FFFFFF;letter-spacing:.5px}
 p{margin:4px 0 0;font-size:20px;font-weight:500;color:${TILE_SUB}}</style></head><body><img src="data:image/png;base64,${iconB64}"><h1>Dim Dark Blue</h1><p>Theme for Chrome</p></body></html>`;
 
@@ -475,7 +476,7 @@ const server = Bun.serve({
 const HOST = "garden.localhost";
 const base = `http://${HOST}`;
 
-// ブックマークバーに並べる中立な自作のブックマーク（3 枚目で Ctrl+Shift+B で表示する）
+// ブックマークバーに並べる中立な自作のブックマーク（screenshot-01 で Ctrl+Shift+B で表示する）
 const guid = () => crypto.randomUUID();
 const bm = (id: number, name: string, path: string) => ({ date_added: "13300000000000000", guid: guid(), id: String(id), name, type: "url", url: base + path });
 mkdirSync(join(profDir, "Default"), { recursive: true });
@@ -536,8 +537,8 @@ try {
   const mainWins = chromeWindows(pid);
   if (mainWins.length !== 1) throw new Error(`通常窓が ${mainWins.length} 個`);
   const mainWin = mainWins[0];
-  // 1 枚目は、新しいタブの「よく見るサイト」に自作ページが出ないよう、履歴に残らない data: URL のタブで撮る。
-  // 撮影後に同じタブを実際のローカルサーバーの URL へ移す（2・3 枚目）。
+  // 最初に撮る新しいタブ（screenshot-03）は、「よく見るサイト」に自作ページが出ないよう、履歴に残らない data: URL のタブで撮る。
+  // 撮影後に同じタブを実際のローカルサーバーの URL へ移す（screenshot-01・02）。番号はストアの掲載順で、撮影順とは違う。
   const tabs: string[] = [];
   const paths = Object.keys(pages);
   for (const path of paths) {
@@ -573,7 +574,7 @@ try {
       break;
     }
   };
-  await shoot("screenshot-01.png", mainWin, ntp.targetId);
+  await shoot("screenshot-03.png", mainWin, ntp.targetId);
   {
     // 新しいタブの言語（Google の新しいタブは iframe の URL の hl= で決まる）を確かめる
     const { sessionId } = await cdp.send("Target.attachToTarget", { targetId: ntp.targetId, flatten: true });
@@ -600,14 +601,28 @@ try {
     if (bad) failed = true;
     await cdp.send("Target.detachFromTarget", { sessionId });
   }
-  await shoot("screenshot-02.png", mainWin, tabs[0]);
 
-  // 3 枚目: 暗めのページ（Trail Map）＋ブックマークバー。Ctrl+Shift+B で表示する（前面の窓が撮影用 Chrome であることを確認してから押す）
+  // screenshot-01: 暗めのページ（Trail Map）＋ブックマークバー。Ctrl+Shift+B で表示する（前面の窓が撮影用 Chrome であることを確認してから押す）
   await cdp.send("Target.activateTarget", { targetId: tabs[2] });
-  foreground(mainWin);
-  for (const [vk, up] of [[0x11, 0], [0x10, 0], [0x42, 0], [0x42, 2], [0x10, 2], [0x11, 2]]) { u.keybd_event(vk, 0, up, 0n); Bun.sleepSync(40); }
+  const toggleBookmarkBar = async () => {
+    foreground(mainWin);
+    for (const [vk, up] of [[0x11, 0], [0x10, 0], [0x42, 0], [0x42, 2], [0x10, 2], [0x11, 2]]) { u.keybd_event(vk, 0, up, 0n); Bun.sleepSync(40); }
+    await Bun.sleep(1000);
+  };
+  await toggleBookmarkBar();
+  await shoot("screenshot-01.png", mainWin, tabs[2]);
+
+  // screenshot-02: 明るいページ。タブを 12 個に増やし、途中のタブ（Garden Notes）をアクティブにする。ブックマークバーは隠す
+  await toggleBookmarkBar();
+  let notes = "";
+  for (const [i, title] of ui[locale].extraTabs.entries()) {
+    if (i === 3) notes = (await cdp.send("Target.createTarget", { url: base + paths[0] })).targetId;
+    const html = `<!doctype html><meta charset="utf-8"><title>${title}</title><link rel="icon" href="${favicon(extraColors[i])}">`;
+    await cdp.send("Target.createTarget", { url: `data:text/html;charset=utf-8;base64,${Buffer.from(html).toString("base64")}` });
+  }
+  await cdp.send("Target.closeTarget", { targetId: tabs[0] });
   await Bun.sleep(1000);
-  await shoot("screenshot-03.png", mainWin, tabs[2]);
+  await shoot("screenshot-02.png", mainWin, notes);
 
 } catch (e) {
   failed = true;
